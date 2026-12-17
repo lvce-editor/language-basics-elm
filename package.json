@@ -10,6 +10,7 @@
     "test": "test-syntax-highlighting"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
     "singleQuote": true
   },
