@@ -82,38 +82,17 @@ export const initialLineState = {
   topLevelBindings: [],
 }
 
-const keywords = new Set([
-  'alias',
-  'as',
-  'case',
-  'else',
-  'if',
-  'in',
-  'infix',
-  'infixl',
-  'infixr',
-  'let',
-  'of',
-  'port',
-  'then',
-  'type',
-])
+const keywords = new Set(['alias', 'as', 'case', 'else', 'if', 'in', 'infix', 'infixl', 'infixr', 'let', 'of', 'port', 'then', 'type'])
 
 const importKeywords = new Set(['exposing', 'import', 'module', 'where'])
 const controlKeywords = new Set(['as', 'case', 'else', 'if', 'of', 'then'])
 const operatorKeywords = new Set(['not'])
 const languageConstants = new Set(['False', 'Just', 'Nothing', 'True'])
 const knownQualifiedFunctions = new Set(['List.indexedMap'])
-const bindingKeywords = new Set([
-  ...keywords,
-  ...importKeywords,
-  ...controlKeywords,
-  ...operatorKeywords,
-])
+const bindingKeywords = new Set([...keywords, ...importKeywords, ...controlKeywords, ...operatorKeywords])
 
 const RE_IDENTIFIER = /^[A-Za-z_][A-Za-z\d_']*/
-const RE_NUMBER =
-  /^(?:0[xX][\dA-Fa-f]+|(?:\d+\.\d+|\d+\.|\.\d+|\d+)(?:[eE][+-]?\d+)?)/
+const RE_NUMBER = /^(?:0[xX][\dA-Fa-f]+|(?:\d+\.\d+|\d+\.|\.\d+|\d+)(?:[eE][+-]?\d+)?)/
 const RE_PUNCTUATION = /^[()[\]{}.,:;=|+\-*/<>\\!&^%$#@?~]+/
 const RE_WHITESPACE = /^[\t ]+/
 
@@ -178,23 +157,15 @@ const isKnownQualifiedFunction = (line, index, name) => {
     return false
   }
   const prefix = line.slice(0, index)
-  const match = prefix.match(
-    /(?:^|[^A-Za-z\d_'])([A-Z][A-Za-z\d_']*(?:\.[A-Z][A-Za-z\d_']*)*\.)$/,
-  )
+  const match = prefix.match(/(?:^|[^A-Za-z\d_'])([A-Z][A-Za-z\d_']*(?:\.[A-Z][A-Za-z\d_']*)*\.)$/)
   if (!match) {
     return false
   }
-  return (
-    match[1].startsWith('Html.') || knownQualifiedFunctions.has(match[1] + name)
-  )
+  return match[1].startsWith('Html.') || knownQualifiedFunctions.has(match[1] + name)
 }
 
 const isFunctionBoundary = (prefix) => {
-  return (
-    /[.([,{]$/.test(prefix) ||
-    /(?:^|[^=<>/])=$/.test(prefix) ||
-    /(?:->|\|>)$/.test(prefix)
-  )
+  return /[.([,{]$/.test(prefix) || /(?:^|[^=<>/])=$/.test(prefix) || /(?:->|\|>)$/.test(prefix)
 }
 
 const isFunctionApplication = (line, index, name) => {
@@ -286,10 +257,7 @@ const maskNonCode = (line, lineState) => {
       }
       continue
     }
-    if (
-      state === State.InsideDoubleQuoteString ||
-      state === State.InsideSingleQuoteString
-    ) {
+    if (state === State.InsideDoubleQuoteString || state === State.InsideSingleQuoteString) {
       const quote = state === State.InsideDoubleQuoteString ? '"' : "'"
       if (part.startsWith('\\')) {
         mask(Math.min(2, part.length))
@@ -313,10 +281,7 @@ const maskNonCode = (line, lineState) => {
     } else if (part.startsWith('"')) {
       state = State.InsideDoubleQuoteString
       mask(1)
-    } else if (
-      part.startsWith("'") &&
-      !/[A-Za-z\d_']/.test(line[index - 1] || '')
-    ) {
+    } else if (part.startsWith("'") && !/[A-Za-z\d_']/.test(line[index - 1] || '')) {
       state = State.InsideSingleQuoteString
       mask(1)
     } else {
@@ -377,9 +342,7 @@ const prepareBindingState = (line, lineState) => {
     localScopes = []
   } else if (hasLayoutContent) {
     localScopes = localScopes.filter((scope) => {
-      return scope.kind === 'let'
-        ? indentation >= scope.indent
-        : indentation > scope.indent
+      return scope.kind === 'let' ? indentation >= scope.indent : indentation > scope.indent
     })
   }
 
@@ -418,9 +381,7 @@ const prepareBindingState = (line, lineState) => {
 
   const letScope = localScopes.findLast((scope) => scope.kind === 'let')
   if (!isTopLevel && hasLayoutContent && letScope) {
-    const canBeBinding =
-      letScope.bindingIndent === undefined ||
-      letScope.bindingIndent === indentation
+    const canBeBinding = letScope.bindingIndent === undefined || letScope.bindingIndent === indentation
     if (canBeBinding && indentation > letScope.indent) {
       const definition = getLocalDefinition(code, indentation)
       if (definition) {
@@ -475,19 +436,11 @@ const prepareBindingState = (line, lineState) => {
   }
 }
 
-const isShadowed = (
-  name,
-  index,
-  topLevelBindings,
-  inheritedLocalNames,
-  lineBindings,
-) => {
+const isShadowed = (name, index, topLevelBindings, inheritedLocalNames, lineBindings) => {
   if (topLevelBindings.includes(name) || inheritedLocalNames.includes(name)) {
     return true
   }
-  return lineBindings.some(
-    (binding) => index >= binding.start && binding.names.includes(name),
-  )
+  return lineBindings.some((binding) => index >= binding.start && binding.names.includes(name))
 }
 
 const isRecordFieldName = (line, index, name) => {
@@ -505,9 +458,7 @@ const isTypeContext = (line, index, multilineTypeContext) => {
 }
 
 const getUnionConstructor = (line) => {
-  const match = line.match(
-    /^\s*(?:(?:type\s+[A-Z][A-Za-z\d_']*(?:\s+[a-z][A-Za-z\d_']*)*\s*)?=|\|)\s*([A-Z][A-Za-z\d_']*)/,
-  )
+  const match = line.match(/^\s*(?:(?:type\s+[A-Z][A-Za-z\d_']*(?:\s+[a-z][A-Za-z\d_']*)*\s*)?=|\|)\s*([A-Z][A-Za-z\d_']*)/)
   if (!match) {
     return undefined
   }
@@ -544,13 +495,7 @@ export const tokenizeLine = (line, lineState) => {
   let state = lineState.state
   let blockCommentDepth = lineState.blockCommentDepth || 0
   let multilineTypeContext = lineState.multilineTypeContext || false
-  const {
-    inheritedLocalNames,
-    knownTopLevelFunctions,
-    lineBindings,
-    localScopes,
-    topLevelBindings,
-  } = prepareBindingState(line, lineState)
+  const { inheritedLocalNames, knownTopLevelFunctions, lineBindings, localScopes, topLevelBindings } = prepareBindingState(line, lineState)
   const knownTopLevelFunctionSet = new Set(knownTopLevelFunctions)
   const tokens = []
 
@@ -599,8 +544,7 @@ export const tokenizeLine = (line, lineState) => {
         continue
       }
       const closingIndex = line.indexOf('"""', index)
-      const length =
-        closingIndex === -1 ? line.length - index : closingIndex - index
+      const length = closingIndex === -1 ? line.length - index : closingIndex - index
       pushToken(tokens, TokenType.String, length)
       index += length
       continue
@@ -698,13 +642,7 @@ export const tokenizeLine = (line, lineState) => {
     const identifier = part.match(RE_IDENTIFIER)
     if (identifier) {
       const name = identifier[0]
-      const shadowed = isShadowed(
-        name,
-        index,
-        topLevelBindings,
-        inheritedLocalNames,
-        lineBindings,
-      )
+      const shadowed = isShadowed(name, index, topLevelBindings, inheritedLocalNames, lineBindings)
       let type = TokenType.VariableName
       if (importKeywords.has(name)) {
         type = TokenType.KeywordImport
@@ -737,9 +675,7 @@ export const tokenizeLine = (line, lineState) => {
       } else if (line[index + name.length] === '.') {
         type = TokenType.VariableName
       } else if (/^[A-Z]/.test(name)) {
-        type = isTypeIdentifier(line, index, multilineTypeContext)
-          ? TokenType.Type
-          : TokenType.Class
+        type = isTypeIdentifier(line, index, multilineTypeContext) ? TokenType.Type : TokenType.Class
       }
       pushToken(tokens, type, name.length)
       index += name.length
@@ -757,10 +693,7 @@ export const tokenizeLine = (line, lineState) => {
     index++
   }
 
-  if (
-    state === State.InsideDoubleQuoteString ||
-    state === State.InsideSingleQuoteString
-  ) {
+  if (state === State.InsideDoubleQuoteString || state === State.InsideSingleQuoteString) {
     state = State.TopLevelContent
   }
 

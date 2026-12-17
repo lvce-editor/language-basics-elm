@@ -10,15 +10,7 @@ const REPO = 'https://github.com/rtfeldman/elm-spa-example'
 const COMMIT = 'cb32acd73c3d346d0064e7923049867d8ce67193'
 
 const getTestName = (line) => {
-  return (
-    'elm-spa-' +
-    line
-      .toLowerCase()
-      .trim()
-      .replaceAll(' ', '-')
-      .replaceAll('/', '-')
-      .replace('.elm', '')
-  )
+  return 'elm-spa-' + line.toLowerCase().trim().replaceAll(' ', '-').replaceAll('/', '-').replace('.elm', '')
 }
 
 const getAllTests = async (folder) => {
